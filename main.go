@@ -15,6 +15,7 @@ func eb(s string, ok bool) string {
 }
 func es(s string) string { return fmt.Sprintf("+%s\r\n", s) }
 func ee(m string) string { return fmt.Sprintf("-%s\r\n", m) }
+func ei(i int) string    { return fmt.Sprintf(":%d\r\n", i) }
 
 func handle(args []string) string {
 	cmd := strings.ToUpper(args[0])
