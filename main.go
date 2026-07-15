@@ -14,18 +14,24 @@ func eb(s string, ok bool) string {
 	return fmt.Sprintf("$%d\r\n%s\r\n", len(s), s)
 }
 func es(s string) string { return fmt.Sprintf("+%s\r\n", s) }
-func ee(m string) string { return fmt.Sprintf("-%s\r\n", m) }
+func ee(m string) string { return fmt.Sprintf("-ERR %s\r\n", m) }
 func ei(i int) string    { return fmt.Sprintf(":%d\r\n", i) }
 
 func handle(args []string) string {
 	cmd := strings.ToUpper(args[0])
 	switch cmd {
 	case "PING":
+		if len(args) == 2 {
+			return eb(args[1], true)
+		}
 		if len(args) == 1 {
 			return es("PONG")
 		}
-		return eb(args[1], true)
+		return ee("wrong number of arguments for 'PING' command")
 	case "ECHO":
+		if len(args) != 2 {
+			return ee("wrong number of arguments for 'ECHO' command")
+		}
 		return eb(args[1], true)
 	case "COMMAND":
 		return es("OK")
@@ -66,5 +72,10 @@ func main() {
 			continue
 		}
 		fmt.Print(handle(parseArgs(line)))
+	}
+
+	err := sc.Err()
+	if err != nil {
+		fmt.Println("error when scanning input", err)
 	}
 }
